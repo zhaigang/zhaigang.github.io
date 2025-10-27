@@ -1,0 +1,28 @@
+name: 部署 Vue 项目到 GitHub Pages
+
+on:
+  push:
+    branches: [ main ]  # 确保是你的主分支名称
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 安装依赖并构建
+        run: |
+          npm install
+          npm run build  # 编译生成 dist 目录（根目录下）
+
+      - name: 部署到 GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist  # 根目录下的 dist 目录，无需修改
