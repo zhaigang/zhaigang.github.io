@@ -1,13 +1,274 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>vue-gh-pages-demo</title>
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.js"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!--
+  English résumé / home page. Content recovered from this repo's git history (2025-09 version),
+  sanitised per the privacy policy in README.md, and reorganised for a QA / SDET audience: the
+  original eleven undated project blocks are grouped under six employers. Technical facts are
+  carried over verbatim; no metrics were invented. Items marked class="todo" need your data.
+-->
+
+<title>Gunther Zhai — QA / SDET &amp; Release Engineering (Remote)</title>
+<meta name="description" content="Test engineer with eleven years of software background: end-to-end scenario testing, pytest and Allure automation, Docker-based runners, and build/release tooling. Open to remote roles.">
+<meta name="author" content="Gunther Zhai">
+<link rel="canonical" href="/">
+<meta name="robots" content="index, follow">
+
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Gunther Zhai — QA / SDET &amp; Release Engineering (Remote)">
+<meta property="og:description" content="End-to-end scenario testing, pytest/Allure automation, Docker runners, build and release tooling.">
+<meta property="og:url" content="/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/site.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Gunther Zhai",
+  "url": "/",
+  "jobTitle": "QA / SDET and Release Engineer",
+  "knowsAbout": ["end-to-end testing", "pytest", "Allure", "Docker", "CI/CD", "makefile and scons build systems", "SQL stored procedures"],
+  "alumniOf": { "@type": "CollegeOrUniversity", "name": "Shangluo College" },
+  "sameAs": ["https://github.com/zhaigang"]
+}
+</script>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="wrap">
+
+<header>
+  <h1>Gunther Zhai</h1>
+  <p class="role">QA / SDET · Release &amp; Build Engineering · Remote</p>
+  <p class="meta">
+    Shaanxi, China<span class="sep">·</span>
+    UTC+8, comfortable overlapping EU and US-East hours<span class="sep">·</span>
+    Eleven years in software engineering (since 2015)
+  </p>
+
+  <ul class="contact">
+    <li><a href="mailto:zhaigang666@outlook.com">zhaigang666@outlook.com</a></li>
+    <li><a href="https://github.com/zhaigang">github.com/zhaigang</a></li>
+    <li><a href="/html_file/" >Writing</a></li>
+    <li><a href="#" onclick="window.print();return false">Save as PDF</a></li>
+  </ul>
+
+  <p class="langswitch">中文简历：<a href="/zh.html">zh.html</a></p>
+</header>
+
+<main id="main">
+
+<section aria-labelledby="s-summary">
+  <h2 id="s-summary">Summary</h2>
+  <p class="lead">
+    I started as a C++ and Python developer and drifted toward the place where testing and
+    operations meet. Today I own end-to-end scenario testing for a cloud-desktop product: I read
+    the business logic, design the topology the tests run against, keep the framework stable, and
+    cut the cost of running it. Before that I built the release side — migrating a multi-project
+    build from makefile to scons, writing a distributed compilation system, and isolating build
+    environments from host images. I am looking for a remote QA / SDET role where I can keep
+    working in an English-first, written-first team.
+  </p>
+</section>
+
+<section aria-labelledby="s-skills">
+  <h2 id="s-skills">Skills</h2>
+  <dl class="skills">
+    <div>
+      <dt>Testing</dt>
+      <dd>End-to-end scenario testing, business-topology design, regression, test-framework
+          stability work, test-cost analysis · <b>pytest</b>, nose, <b>Allure</b> reporting</dd>
+    </div>
+    <div>
+      <dt>Automation</dt>
+      <dd>Python tooling (services, scripts, PyQt desktop tools), Celery async task pipelines,
+          log parsing and diff analysis, automated test-report generation</dd>
+    </div>
+    <div>
+      <dt>Build &amp; Release</dt>
+      <dd>makefile / scons / cmake migration, distributed and per-project elastic compilation
+          system, build-environment image isolation, version &amp; baseline management</dd>
+    </div>
+    <div>
+      <dt>Infrastructure</dt>
+      <dd>Docker and docker compose, Linux administration, routine server inspection,
+          HTTPS/TLS configuration, RPC and MQTT service integration, MySQL / Oracle / SQL Server</dd>
+    </div>
+    <div>
+      <dt>Data &amp; SQL</dt>
+      <dd>Stored procedures, indexes, triggers, views, window functions; DataStage ETL;
+          warehouse data-quality validation; FineBI / FineReport / Oracle BI reporting</dd>
+    </div>
+    <div>
+      <dt>Languages</dt>
+      <dd>Python, C++ (STL, Qt), SQL, shell / batch; working front-end with Vue, React + Antd,
+          Tailwind · English: professional working proficiency, written-first</dd>
+    </div>
+  </dl>
+</section>
+
+<section aria-labelledby="s-exp">
+  <h2 id="s-exp">Experience</h2>
+
+  <article class="item">
+    <div class="item-head">
+      <h3><span class="org">iSoftStone Technology Co., Ltd.</span> — Test Engineer</h3>
+      <time>2024.09 – Present</time>
+    </div>
+    <ul>
+      <li>Customer is a cloud-computer vendor; scope covers scalable compute, virtual cloud
+          network and adjacent services. Work is end-to-end scenario testing, not unit-level.</li>
+      <li>Read product documentation to pin down business logic, then designed the business test
+          network topology the suite runs against.</li>
+      <li>Hardened framework stability and separated test-tool faults from genuine product
+          defects, so a version problem surfaces on the first run instead of the third.</li>
+      <li>Analysed test execution cost and reduced it <span class="todo">add the number: suite
+          runtime before/after, or machine-hours saved per cycle</span>.</li>
+      <li>Owned pre-release business testing and wrote the test plan; analysed defect data from the
+          existing system and designed the next-generation test system.</li>
+    </ul>
+  </article>
+
+  <article class="item">
+    <div class="item-head">
+      <h3><span class="org">Wanvision Manufacturing Technology Co., Ltd.</span> — Backend &amp; Ops Engineer</h3>
+      <time>2023.08 – 2024.07</time>
+    </div>
+    <ul>
+      <li>Four subsystems supporting arcade operations: live game app, ad-delivery system,
+          merchant management (the core system: inventory, procurement, revenue settlement,
+          device instruction dispatch) and the user gaming system.</li>
+      <li>Owned the overall backend architecture, the cross-system interaction/synchronisation
+          design and its implementation — Django + DRF + Celery in Docker, with RPC and shared
+          secrets between systems and MQTT to the devices.</li>
+      <li>Integrated WeChat Pay and Alipay, plus map/logistics third-party services, and built the
+          reconciliation feature finance used to settle merchant revenue.</li>
+      <li>Also ran day-to-day operations: server inspection rounds, HTTPS configuration and
+          performance fixes.</li>
+    </ul>
+  </article>
+
+  <article class="item">
+    <div class="item-head">
+      <h3><span class="org">Beyondsoft Technology Co., Ltd.</span> — Full-stack / Test Platform</h3>
+      <time>2022.10 – 2023.08</time>
+    </div>
+    <ul>
+      <li>Performance benchmarking platform for on-sale and pre-sale cloud instances: CPU, GPU,
+          IO, network bandwidth, latency, Redis — producing quantitative inspection reports.</li>
+      <li>Three parts: report front-end, Django/DRF back-end (auth, task lifecycle, result
+          collection, vendor SDK adapters, async task management), and pure-Python check tools
+          installed on the target machine to run the real checks and collect logs.</li>
+      <li>I built both ends — React + Antd pages and charts, plus the multi-cloud SDK adapter and
+          the Docker task-control container.</li>
+    </ul>
+  </article>
+
+  <article class="item">
+    <div class="item-head">
+      <h3><span class="org">Archermind Technology Co., Ltd.</span> — Performance Tooling Engineer</h3>
+      <time>2021.10 – 2022.10</time>
+    </div>
+    <ul>
+      <li>Pre-release phone quality work: locating jank, dropped frames and CPU/memory overuse
+          before a model ships.</li>
+      <li>Built and maintained the web version of the performance-diagnosis toolbox that the test
+          department used to bisect problems quickly (Django + Celery + Vue).</li>
+      <li>Thread-time comparison tool: parsed simperf CPU logs to find hot functions and diff
+          behaviour across products (Python + PyQt + JS).</li>
+      <li>Startup-time tool: frame-by-frame recognition of launch video captured from multiple
+          devices, emitting a startup-time report. Also kept warehouse data quality honest — log
+          parsing, dimension analysis, user-habit analysis.</li>
+    </ul>
+  </article>
+
+  <article class="item">
+    <div class="item-head">
+      <h3><span class="org">iSoftStone Technology Co., Ltd.</span> — Build, Release &amp; Platform</h3>
+      <time>2018.11 – 2021.09</time>
+    </div>
+    <ul>
+      <li>Release engineering for software delivered into European 5G projects: the dependency
+          chain was unclear, build platforms and environment images were not isolated, and version
+          release was not standardised.</li>
+      <li>Phase one: unified the build onto makefile with one-shot offline delivery — reworked
+          cross-platform C/C++ system calls, re-adapted Python tools whose third-party packages
+          would not cross over, and documented the resulting dependency graph.</li>
+      <li>Phase two: migrated scons projects onto that base and wrote a distributed, per-project
+          elastic compilation system (Python/C++/MySQL back-end, web front-end).</li>
+      <li>Also built a code-governance platform reading git commit and merge records for
+          efficiency and code-quality metrics (Django + stored procedures), an access-control
+          system, and an automatic test-report generator; contributed C++ UI work on a watch
+          product after its framework swap.</li>
+    </ul>
+  </article>
+
+  <article class="item">
+    <div class="item-head">
+      <h3><span class="org">Shenzhen Hejiexun Technology Co., Ltd.</span> — Data &amp; Backend Developer</h3>
+      <time>2015.05 – 2018.08</time>
+    </div>
+    <ul>
+      <li>Banking and payment domain: POS/transaction system hardening — adapting the HSM for
+          encrypt/decrypt, parsing ISO 8583 message extensions, plus DR system build and upkeep on
+          Oracle DataStage.</li>
+      <li>Settlement platform: back-end extraction and mining for T+1 analysis reports and T+0
+          real-time profit reports, with stored procedures written against agreed clearing rules.</li>
+      <li>Mining-domain data warehouse and production-quality analysis platform: ETL from
+          support-pressure, fan-power, excavation-progress, personnel and gas sensors into the
+          warehouse, PL/SQL data-quality validation with anomaly filtering, C/S query tools in Qt,
+          and FineBI/Oracle BI reporting.</li>
+    </ul>
+  </article>
+
+</section>
+
+<section aria-labelledby="s-edu">
+  <h2 id="s-edu">Education</h2>
+  <article class="item">
+    <div class="item-head">
+      <h3><span class="org">Shangluo College</span> — B.E., Electronic Information Engineering</h3>
+      <time>Graduated <span class="todo">add year</span></time>
+    </div>
+    <p class="stack">Full-time undergraduate (统招本科).</p>
+  </article>
+</section>
+
+<!-- DELETE-BEFORE-PUBLISH: 这一节是给你看的草稿提醒，投递前整段删掉 -->
+<section aria-labelledby="s-open">
+  <h2 id="s-open">Open questions on this page</h2>
+  <p class="lead">
+    Written from source material last updated in September 2025. Three things need your own
+    confirmation before this goes to a recruiter: whether iSoftStone is still your current
+    employer, the missing numbers marked in yellow above, and your graduation year.
+  </p>
+</section>
+<!-- /DELETE-BEFORE-PUBLISH -->
+
+</main>
+
+<footer>
+  <span>Last updated <time>2026-12-06</time> · Available for remote QA / SDET / DevOps roles.</span>
+  <span class="noprint"> · <a href="/zh.html">中文简历</a> · <a href="/html_file/">Writing</a></span>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  try {
+    var saved = localStorage.getItem('theme');
+    if (saved) root.setAttribute('data-theme', saved);
+  } catch (e) {}
+})();
+</script>
+</body>
 </html>

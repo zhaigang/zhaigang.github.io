@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-Hans" xml:lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Gunther Zhai" />
+  <meta name="dcterms.date" content="2025-09-22" />
+  <meta name="description" content="四种单例写法与各自的坑：模块导入、类属性、装饰器注册表、__new__，以及为什么线程安全要加锁。" />
+  <title>Singleton pattern in Python</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
+  <link rel="stylesheet" href="/assets/article.css" />
+</head>
+<body>
+<div class="doc-nav">
+  <a href="/index.html">&larr; Gunther Zhai</a>
+  <a href="/html_file/">全部文章</a>
+  <span class="spacer"></span>
+  <a href="/doc/singleton-pattern.md" download>下载 Markdown 原版</a>
+  <a href="#" onclick="window.print();return false">打印 / PDF</a>
+</div>
+<header id="title-block-header">
+<h1 class="title">Singleton pattern in Python</h1>
+<p class="author">Gunther Zhai</p>
+<p class="date">2025-09-22</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#why-we-need-it" id="toc-why-we-need-it">1. Why we need
+it</a></li>
+<li><a href="#how-to-implement-it" id="toc-how-to-implement-it">2. how
+to implement it</a>
+<ul>
+<li><a href="#nature-implement-in-python."
+id="toc-nature-implement-in-python.">2.1 nature implement in
+Python.</a></li>
+<li><a href="#how-the-instantiate-motion-run."
+id="toc-how-the-instantiate-motion-run.">2.2 How the instantiate motion
+run.</a></li>
+<li><a href="#use-class-variable-to-implement-the-signleton-partten."
+id="toc-use-class-variable-to-implement-the-signleton-partten.">2.3 Use
+class variable to implement the signleton partten.</a></li>
+<li><a href="#the-high-concurrency-scenarios."
+id="toc-the-high-concurrency-scenarios.">2.4 the High-concurrency
+scenarios.</a></li>
+</ul></li>
+<li><a href="#other-way-to-implement-it."
+id="toc-other-way-to-implement-it.">3. other way to implement
+it.</a></li>
+</ul>
+</nav>
+<p><a
+href="https://github.com/zhaigang/pythonRevise/tree/main/src/test15_singleton_pattern">code
+path</a></p>
+<h2 id="why-we-need-it">1. Why we need it</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ClassName:</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>):</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">pass</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>obj1 <span class="op">=</span> ClassName()</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>obj2 <span class="op">=</span> ClassName()</span></code></pre></div>
+<p>It will generate many instance class, if this class control some
+limited resource, such as database connection, or we load many local
+configuration and dont want repeat load it . That’s why we need the
+Singleton pattern.</p>
+<h2 id="how-to-implement-it">2. how to implement it</h2>
+<h3 id="nature-implement-in-python.">2.1 nature implement in
+Python.</h3>
+<p>Such as we define a variable in file a like this.</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>var_a <span class="op">=</span> <span class="bu">list</span>()</span></code></pre></div>
+<p>when we import it in file b and c, like this.</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> a <span class="im">import</span> var_a</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;the caller is file_a and the instance id is </span><span class="sc">%s</span><span class="st">&#39;</span> <span class="op">%</span> <span class="bu">id</span>(var_a))</span></code></pre></div>
+<p>we can test call it in file d</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> b</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> d</span></code></pre></div>
+<p>then we can see the result as this</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ggg<span class="op">@</span>DESKTOP<span class="op">-</span>FTDT2HN:<span class="op">/</span>mnt<span class="op">/</span>e<span class="op">/</span>workspace<span class="op">/</span>python_revise<span class="op">/</span>test15_singleton_pattern<span class="op">/</span>basic$ python3 d.py</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>the caller <span class="kw">is</span> file_b <span class="kw">and</span> the instance <span class="bu">id</span> <span class="kw">is</span> <span class="dv">139693675836480</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>the caller <span class="kw">is</span> file_c <span class="kw">and</span> the instance <span class="bu">id</span> <span class="kw">is</span> <span class="dv">139693675836480</span></span></code></pre></div>
+<p>throgh this test we can prove <strong>the class instance we only
+instantiate once when we import it in some difference place</strong></p>
+<h3 id="how-the-instantiate-motion-run.">2.2 How the instantiate motion
+run.</h3>
+<ol type="1">
+<li>we write a scpoe of code to test</li>
+</ol>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>   <span class="kw">class</span> MyClass:</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>       class_var <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>       <span class="co"># custom define __new__，observe how to create</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>       <span class="kw">def</span> <span class="fu">__new__</span>(cls, <span class="op">*</span>args, <span class="op">**</span>kwargs):</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>           <span class="bu">print</span>(<span class="ss">f&quot;1. __new__ called, create </span><span class="sc">{</span>cls<span class="sc">.</span><span class="va">__name__</span><span class="sc">}</span><span class="ss"> instance&quot;</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>           <span class="co"># call father class __new__function and retruen a instance </span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>           instance <span class="op">=</span> <span class="bu">super</span>().<span class="fu">__new__</span>(cls)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>           <span class="cf">return</span> instance</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>       <span class="co"># __init__ will run after __new__ return the class instance</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>       <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, name):</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>           <span class="bu">print</span>(<span class="ss">f&quot;2. __init__ called, and class_var id is :%s&quot;</span> <span class="op">%</span> <span class="bu">id</span>(MyClass.class_var))</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>           <span class="va">self</span>.name <span class="op">=</span> name</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co">## instantiation</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>obj <span class="op">=</span> MyClass(<span class="st">&quot;test&quot;</span>)</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>obj2 <span class="op">=</span> MyClass(<span class="st">&quot;test2&quot;</span>)</span></code></pre></div>
+<ol start="2" type="1">
+<li><p>the result like this</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>ggg<span class="op">@</span>DESKTOP<span class="op">-</span>FTDT2HN:<span class="op">/</span>mnt<span class="op">/</span>e<span class="op">/</span>workspace<span class="op">/</span>python_revise<span class="op">/</span>test15_singleton_pattern$ python3 test_class1.py </span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fl">1.</span> <span class="fu">__new__</span> called, create MyClass instance</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fl">2.</span> <span class="fu">__init__</span> called, <span class="kw">and</span> class_var <span class="bu">id</span> <span class="kw">is</span> :<span class="dv">10746016</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fl">1.</span> <span class="fu">__new__</span> called, create MyClass instance</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="fl">2.</span> <span class="fu">__init__</span> called, <span class="kw">and</span> class_var <span class="bu">id</span> <span class="kw">is</span> :<span class="dv">10746016</span></span></code></pre></div></li>
+<li><p>We have drawn a conclusion throgh testing.</p>
+<ol type="1">
+<li>when we instantiation the class, the Python will run __new__ at
+first, to generate the instance, after run __init__ to initalize this
+class.</li>
+<li>The class variable will only generate once, whatever we instatiate
+how many times.</li>
+</ol></li>
+</ol>
+<h3 id="use-class-variable-to-implement-the-signleton-partten.">2.3 Use
+class variable to implement the signleton partten.</h3>
+<ol type="1">
+<li><p>we want to add the two class variable to control the initialize
+flow, use the class_instance to record the singleton instance, and use
+the <code>initialized</code> to record does this class inital
+finished.</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> MyClass:</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    class_instance <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    initialized <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__new__</span>(cls, <span class="op">*</span>args, <span class="op">**</span>kwargs):</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> MyClass.class_instance <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>            <span class="bu">print</span>(<span class="ss">f&quot;1. __new__ called, create </span><span class="sc">{</span>cls<span class="sc">.</span><span class="va">__name__</span><span class="sc">}</span><span class="ss"> instance&quot;</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>            MyClass.class_instance <span class="op">=</span> <span class="bu">super</span>().<span class="fu">__new__</span>(cls)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>            <span class="bu">print</span>(<span class="st">&#39;dont need instantiate class&#39;</span>)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> MyClass.class_instance</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># __init__ will run after __new__ return the class instance</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, name):</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> MyClass.initialized <span class="kw">is</span> <span class="va">False</span>:</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>            <span class="bu">print</span>(<span class="ss">f&quot;2. __init__ called, and this class id is :%s&quot;</span> <span class="op">%</span> <span class="bu">id</span>(<span class="va">self</span>))</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.name <span class="op">=</span> name</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>            MyClass.initialized <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>            <span class="bu">print</span>(<span class="st">&quot;dont need init it.&quot;</span>)</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="co"># instantiation</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>obj <span class="op">=</span> MyClass(<span class="st">&quot;test&quot;</span>)</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>obj2 <span class="op">=</span> MyClass(<span class="st">&quot;test2&quot;</span>)</span></code></pre></div></li>
+<li><p>let’s we run it.</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>ggg<span class="op">@</span>DESKTOP<span class="op">-</span>FTDT2HN:<span class="op">/</span>mnt<span class="op">/</span>e<span class="op">/</span>workspace<span class="op">/</span>python_revise<span class="op">/</span>test15_singleton_pattern$ python3 test_class2.py </span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fl">1.</span> <span class="fu">__new__</span> called, create MyClass instance</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fl">2.</span> <span class="fu">__init__</span> called, <span class="kw">and</span> this <span class="kw">class</span> <span class="bu">id</span> <span class="kw">is</span> :<span class="dv">140149019777728</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>dont need instantiate <span class="kw">class</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>dont need init it.</span></code></pre></div>
+<blockquote>
+<p>though this code we can simplely to implement the singleton pattern,
+but if the init function will run a long time, or run it in
+High-concurrency scenarios, it may be occur some proble, so we should
+add the threading lock on it.</p>
+</blockquote></li>
+</ol>
+<h3 id="the-high-concurrency-scenarios.">2.4 the High-concurrency
+scenarios.</h3>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> threading</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> MyClass:</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    class_instance <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    initialized <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__new__</span>(cls, <span class="op">*</span>args, <span class="op">**</span>kwargs):</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> MyClass.class_instance <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>            <span class="cf">with</span> threading.Lock():</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>                <span class="cf">if</span> MyClass.class_instance <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>                    <span class="bu">print</span>(<span class="ss">f&quot;1. __new__ called, create </span><span class="sc">{</span>cls<span class="sc">.</span><span class="va">__name__</span><span class="sc">}</span><span class="ss"> instance&quot;</span>)</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>                    MyClass.class_instance <span class="op">=</span> <span class="bu">super</span>().<span class="fu">__new__</span>(cls)</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> MyClass.class_instance</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="co"># __init__ will run after __new__ return the class instance</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, name):</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> MyClass.initialized <span class="kw">is</span> <span class="va">False</span>:</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>            <span class="cf">with</span> threading.Lock():</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>                <span class="cf">if</span> MyClass.initialized <span class="kw">is</span> <span class="va">False</span>:</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>                    <span class="bu">print</span>(<span class="ss">f&quot;2. __init__ called, and this class id is :%s&quot;</span> <span class="op">%</span> <span class="bu">id</span>(<span class="va">self</span>))</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>                    <span class="va">self</span>.name <span class="op">=</span> name</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>                    MyClass.initialized <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a><span class="co">## instantiation</span></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>obj <span class="op">=</span> MyClass(<span class="st">&quot;test&quot;</span>)</span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>obj2 <span class="op">=</span> MyClass(<span class="st">&quot;test2&quot;</span>)</span></code></pre></div>
+<h2 id="other-way-to-implement-it.">3. other way to implement it.</h2>
+<ol type="1">
+<li>code</li>
+</ol>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> singleton(cls):  </span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    instances <span class="op">=</span> {}  <span class="co"># 缓存所有单例类的实例  </span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> wrapper(<span class="op">*</span>args, <span class="op">**</span>kwargs):  </span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> cls <span class="kw">not</span> <span class="kw">in</span> instances:  </span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>            instances[cls] <span class="op">=</span> cls(<span class="op">*</span>args, <span class="op">**</span>kwargs)  </span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> instances[cls]  </span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> wrapper</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="at">@singleton</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> MyClass:</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># __init__ will run after __new__ return the class instance</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, name):</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;2. __init__ called, and this class id is :%s&quot;</span> <span class="op">%</span> <span class="bu">id</span>(<span class="va">self</span>))</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="co">## instantiation</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>obj <span class="op">=</span> MyClass(<span class="st">&quot;test&quot;</span>)</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>obj2 <span class="op">=</span> MyClass(<span class="st">&quot;test2&quot;</span>)</span></code></pre></div>
+<ol start="2" type="1">
+<li>run result</li>
+</ol>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>ggg<span class="op">@</span>DESKTOP<span class="op">-</span>FTDT2HN:<span class="op">/</span>mnt<span class="op">/</span>e<span class="op">/</span>workspace<span class="op">/</span>python_revise<span class="op">/</span>test15_singleton_pattern$ python3 test_class4_decroter.py</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fl">2.</span> <span class="fu">__init__</span> called, <span class="kw">and</span> this <span class="kw">class</span> <span class="bu">id</span> <span class="kw">is</span> :<span class="dv">139917632559232</span></span></code></pre></div>
+<footer class="doc-foot">
+  本文源文件：<a href="/doc/singleton-pattern.md" download>singleton-pattern.md</a>（Markdown，可直接投 ATS 或二次编辑）。
+  <span class="noprint">排版由 pandoc 生成，内容与 Markdown 原版一致。</span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!--
+  中文简历。内容源自本仓库 git 历史中恢复的 2025-09 版简历，已按 README「隐私约定」脱敏，
+  并把原文 11 段无归属项目按公司归并。时间线采用英文版（更新更晚），冲突处见文末说明。
+-->
+
+<title>翟钢 — 测试工程师 / SDET · 构建与发布 · 远程</title>
+<meta name="description" content="十一年软件经验的测试与发布工程师：云电脑端到端场景测试、pytest + Allure 自动化、Docker 任务容器、makefile/scons 构建体系与分布式编译系统。">
+<meta name="author" content="翟钢">
+<link rel="canonical" href="/zh.html">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="翟钢 — 测试工程师 / SDET · 构建与发布 · 远程">
+<meta property="og:description" content="端到端场景测试、pytest + Allure、Docker 任务容器、构建与发布体系。">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<div class="wrap">
+
+<header>
+  <h1>翟钢</h1>
+  <p class="role">测试工程师 / SDET · 构建与发布 · 远程</p>
+  <p class="meta">
+    陕西<span class="sep">·</span>
+    UTC+8，可与欧洲及美东时段重叠<span class="sep">·</span>
+    2015 年至今十一年软件经验
+  </p>
+
+  <ul class="contact">
+    <li><a href="mailto:zhaigang666@outlook.com">zhaigang666@outlook.com</a></li>
+    <li><a href="https://github.com/zhaigang">github.com/zhaigang</a></li>
+    <li><a href="/html_file/">技术笔记</a></li>
+    <li><a href="#" onclick="window.print();return false">导出 PDF</a></li>
+  </ul>
+
+  <p class="langswitch">English version: <a href="/index.html">index.html</a></p>
+</header>
+
+<main id="main">
+
+<section aria-labelledby="s-summary">
+  <h2 id="s-summary">概述</h2>
+  <p class="lead">
+    起点是 C++ 和 Python 开发，这些年慢慢走到测试与运维的交界处。现在负责一款云电脑产品的端到端
+    场景测试：读业务文档、定测试网络拓扑、把框架稳定性做扎实、再压测试执行成本。更早几年做的是发布
+    侧——把多工程编译从 makefile 切到 scons、写分布式编译系统、把编译环境和宿主镜像隔离开。
+    期望的下一份工作是远程的测试 / SDET 岗位，团队以英文书面沟通为主。
+  </p>
+</section>
+
+<section aria-labelledby="s-skills">
+  <h2 id="s-skills">技能</h2>
+  <dl class="skills">
+    <div>
+      <dt>测试</dt>
+      <dd>端到端场景测试、业务拓扑设计、回归、测试框架稳定性治理、测试成本分析 ·
+          <b>pytest</b>、nose、<b>Allure</b> 报告</dd>
+    </div>
+    <div>
+      <dt>自动化</dt>
+      <dd>Python 工具链（服务、脚本、PyQt 桌面工具）、Celery 异步任务、日志解析与差异比对、
+          测试报告自动生成</dd>
+    </div>
+    <div>
+      <dt>构建与发布</dt>
+      <dd>makefile / scons / cmake 迁移、分布式与单工程粒度弹性编译、编译环境镜像隔离、
+          版本与基线管理</dd>
+    </div>
+    <div>
+      <dt>基础设施</dt>
+      <dd>Docker 与 docker compose、Linux 运维、服务器日常巡检、HTTPS/TLS 配置、
+          RPC 与 MQTT 服务集成、MySQL / Oracle / SQL Server</dd>
+    </div>
+    <div>
+      <dt>数据与 SQL</dt>
+      <dd>存储过程、索引、触发器、视图、窗口函数；DataStage ETL；数仓数据质量校验；
+          FineBI / FineReport / Oracle BI 呈现</dd>
+    </div>
+    <div>
+      <dt>语言</dt>
+      <dd>Python、C++（STL、Qt）、SQL、shell / bat；前端可用 Vue、React + Antd、Tailwind ·
+          英语可做书面工作沟通</dd>
+    </div>
+  </dl>
+</section>
+
+<section aria-labelledby="s-exp">
+  <h2 id="s-exp">工作经历</h2>
+
+  <article class="item">
+    <div class="item-head">
+      <h3><span class="org">软通动力信息技术有限公司</span> — 测试工程师</h3>
+      <time>2024.09 – 至今</time>
+    </div>
+    <ul>
+      <li>客户为云电脑厂商，业务覆盖弹性计算、虚拟云网及其他云服务，工作主体是端到端场景测试。</li>
+      <li>研读产品文档、厘清业务逻辑，设计业务测试网络拓扑。</li>
+      <li>增强测试框架稳定性，把「工具问题」与「产品缺陷」分开定位，让版本问题在首轮就暴露而不是靠重跑。</li>
+      <li>分析并降低测试执行成本 <span class="todo">补数字：套件耗时前后对比，或单轮节省的机器时</span>。</li>
+      <li>承担上线前的业务测试并编写测试计划；汇总现有测试系统的问题，设计下一代测试系统。</li>
+    </ul>
+  </article>
+
+  <article class="item">
+    <div class="item-head">
+      <h3><span class="org">万视制造科技有限公司</span> — 后端与运维</h3>
+      <time>2023.08 – 2024.07</time>
+    </div>
+    <ul>
+      <li>游艺设备运营支撑体系，含现场活动应用、广告投放系统、商户管理系统（核心：库存采购、
+          游戏资源消耗统计、商户收入结算、设备指令下发）、用户游玩系统四个子系统。</li>
+      <li>负责后端整体逻辑架构、多系统交互同步逻辑设计与实现：Django + DRF + Celery 跑在 Docker 中，
+          系统间用 RPC 与密钥交互，与设备侧走 MQTT。</li>
+      <li>对接微信支付与支付宝、地图物流等三方组件；开发对账功能供财务与商户做运营收入结算。</li>
+      <li>同时承担日常运维：服务器巡检、HTTPS 配置与性能问题处理。</li>
+    </ul>
+  </article>
+
+  <article class="item">
+    <div class="item-head">
+      <h3><span class="org">博彦科技</span> — 全栈 / 测试平台</h3>
+      <time>2022.10 – 2023.08</time>
+    </div>
+    <ul>
+      <li>在售与预售云实例的性能评估平台，覆盖 CPU、GPU、IO、网络带宽、延迟、Redis 等指标，输出巡检报告。</li>
+      <li>平台三部分：报告前端、Django + DRF 后端（登录、任务增删查、结果采集、多云厂商 SDK 适配、
+          异步任务管控），以及装在目标机上执行真实检查并回收日志的纯 Python 检查工具。</li>
+      <li>前后端都由我实现：React + Antd 页面与图表，以及多云 SDK 适配和 Docker 任务管控容器。</li>
+    </ul>
+  </article>
+
+  <article class="item">
+    <div class="item-head">
+      <h3><span class="org">诚迈科技</span> — 性能工具开发</h3>
+      <time>2021.10 – 2022.10</time>
+    </div>
+    <ul>
+      <li>手机发售前的体验问题定位：卡顿、丢帧、CPU 与内存占用过高。</li>
+      <li>参与效能工具结构设计，开发并维护 WEB 版性能问题定位工具箱，为测试部门提供快速定位定界能力
+          （Django + Celery + Vue）。</li>
+      <li>线程耗时比对工具：基于 simperf 抓取的 CPU 运行日志定位高耗时函数，并做多产品差异比对
+          （Python + PyQt + JS）。</li>
+      <li>应用启动耗时工具：对多设备采集的启动视频逐帧识别并输出报告；同时维护大数据平台数据质量，
+          含日志解析、维度分析与用户习惯分析。</li>
+    </ul>
+  </article>
+
+  <article class="item">
+    <div class="item-head">
+      <h3><span class="org">软通动力信息技术有限公司</span> — 构建、发布与平台</h3>
+      <time>2018.11 – 2021.09</time>
+    </div>
+    <ul>
+      <li>面向欧洲 5G 项目软件统一交付。一期之后待解问题：整体依赖链不清晰、编译平台与环境镜像无法
+          完整隔离、版本发布不规范。</li>
+      <li>一期：统一切换至 makefile 并做到一件式离线编译交付——修改 C/C++ 系统调用完成跨平台支持，
+          重新适配无法跨平台的 Python 三方包，梳理并输出清晰的编译流程与依赖关系。</li>
+      <li>二期：在一期 makefile 基础上切换 scons 编译项目，开发分布式编译系统与单工程粒度弹性编译
+          （后台 Python/C++/MySQL，Web 端 Python）。</li>
+      <li>另开发代码管控平台：调取 git 提交与合入记录做能效度量与代码质量分析（Django + 存储过程）、
+          权限管控系统（Django + DRF）、测试报告自动生成工具；期间也承担智能穿戴产品的 C++ UI
+          框架替换与底层问题排查。</li>
+    </ul>
+  </article>
+
+  <article class="item">
+    <div class="item-head">
+      <h3><span class="org">深圳市和捷讯科技有限公司</span> — 数据与后端开发</h3>
+      <time>2015.05 – 2018.08</time>
+    </div>
+    <ul>
+      <li>银行与支付域：POS 机与收银交易系统集成，适配公司购进加密机做报文加解密，解析 8583 报文附加信息
+          并适配本地库；使用 Oracle DataStage 搭建并维护容灾系统。</li>
+      <li>交易结算平台：负责后台数据提取、分析与挖掘，提供 T+1 分析报表与 T+0 实时利润报表接口，
+          按确认后的清算规则编写存储过程。</li>
+      <li>矿山域数据仓储与生产质量分析平台：把支架压力、风机功率、采掘进度、下井人员、瓦斯气压等监控数据
+          抽取加载进数仓，按甲方业务规则写存储过程；数仓数据质量检测系统（PLSQL 异常波动过滤与风险分析）、
+          Qt 开发的 C/S 助查询系统、FineBI 与 Oracle BI 报表。</li>
+    </ul>
+  </article>
+
+</section>
+
+<section aria-labelledby="s-edu">
+  <h2 id="s-edu">教育</h2>
+  <article class="item">
+    <div class="item-head">
+      <h3><span class="org">商洛学院</span> — 电子信息工程 本科</h3>
+      <time>毕业年份 <span class="todo">待补</span></time>
+    </div>
+    <p class="stack">统招本科。</p>
+  </article>
+</section>
+
+<!-- DELETE-BEFORE-PUBLISH: 本节是给你看的草稿提醒，投递前整段删掉 -->
+<section aria-labelledby="s-open">
+  <h2 id="s-open">需要你确认的三处</h2>
+  <p class="lead">
+    本页内容源自 2025 年 9 月的简历。第一，<b>时间线冲突</b>：中文版原文写「万视制造 2023.08-至今」且没有
+    2024.09 之后的段落，英文版写「万视制造 2023.08-2024.07，2024.09 起在软通动力」，我这里统一采用了英文版，
+    如果不对请告诉我。第二，黄色标记处缺具体数字。第三，毕业年份原文没有。另外原文的「自我评价」整段是
+    「细心谨慎、抗压能力强」这类无信息量表述，已删除——海外招聘方看的是做过什么，不是形容词。
+  </p>
+</section>
+<!-- /DELETE-BEFORE-PUBLISH -->
+
+</main>
+
+<footer>
+  <span>更新于 <time>2026-12-06</time> · 寻求远程测试 / SDET / DevOps 岗位</span>
+  <span class="noprint"> · <a href="/index.html">English</a> · <a href="/html_file/">技术笔记</a></span>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  try {
+    var saved = localStorage.getItem('theme');
+    if (saved) root.setAttribute('data-theme', saved);
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
