@@ -80,12 +80,29 @@ a { color: var(--accent); }
 }
 
 @media print {
-  @page { size: A4; margin: 14mm 16mm; }
+  @page { size: A4; margin: 12mm 14mm; }
   :root { --bg:#fff; --surface:#fff; --ink:#000; --ink-soft:#222; --ink-faint:#555; --line:#ccc; --accent:#000; --mark:transparent; }
-  body { font-size: 10.5pt; line-height: 1.5; background: #fff; }
+  body { font-size: 10pt; line-height: 1.42; background: #fff; }
   .wrap { max-width: none; padding: 0; }
-  .skip, .noprint, .langswitch { display: none !important; }
-  header { padding-top: 0; }
+  .skip, .noprint, .langswitch, .actions { display: none !important; }
+  header { padding: 0 0 .7rem; }
+  h1 { font-size: 1.6rem; }
+  .role { font-size: 1rem; margin: .25rem 0 0; }
+  .meta { margin: .35rem 0 0; font-size: .85rem; }
+  .contact { margin: .7rem 0 0; gap: .3rem .6rem; }
+  .contact a { font-size: .8rem; padding: .2rem .55rem; }
+  section { padding: 1.1rem 0 0; }
+  h2 { margin: 0 0 .6rem; }
+  p { margin: 0 0 .55rem; }
+  .lead { font-size: .96rem; }
+  .skills { gap: .5rem; }
+  .skills div { grid-template-columns: 8.5rem 1fr; gap: .3rem .8rem; }
+  .item { padding-bottom: .85rem; margin-bottom: .85rem; }
+  .item ul { margin: .4rem 0 0; }
+  .item li { margin: 0 0 .22rem; }
+  .stack { margin: .45rem 0 0; font-size: .8rem; }
+  .item-head h3 { font-size: .98rem; }
+  footer { margin-top: 1rem; padding-top: .7rem; }
   .contact a { border: 0; padding: 0; background: none; text-decoration: underline; }
   a { color: #000; text-decoration: none; }
   .item, h2 { break-inside: avoid; }
